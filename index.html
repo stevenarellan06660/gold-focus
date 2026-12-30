@@ -1,61 +1,860 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8">
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Gold 15">
-<title>Gold 15</title><style>
-:root{color-scheme:light dark;--bg:#f3f5f4;--fg:#17211d;--dim:#5d6b65;--gold:#8a6500;--line:#d3dbd7}
-@media(prefers-color-scheme:dark){:root{--bg:#101c18;--fg:#eef2ef;--dim:#9aaba3;--gold:#e3b84a;--line:#2b3b35}}
-body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 -apple-system,sans-serif;padding:calc(env(safe-area-inset-top) + 20px) 20px calc(env(safe-area-inset-bottom) + 20px);max-width:480px;margin:auto}
-h1{font-size:17px;margin:0}#price{font:600 52px/1.1 ui-serif,Georgia,serif;color:var(--gold);margin:8px 0}
-dl{margin:20px 0}div.r{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
-dd{margin:0;font-weight:600;text-align:right;font-variant-numeric:tabular-nums}p,dt{color:var(--dim)}p{font-size:13px}
-a.download{display:block;margin-top:18px;padding:12px 16px;border:1px solid var(--gold);border-radius:10px;color:var(--gold);font-weight:600;text-align:center;text-decoration:none}
-</style></head><body>
-<h1>Gold, 15-minute view</h1><div id="price">…</div><div id="status">Loading live price</div>
-<dl>
-<div class="r"><dt>This 15 minutes</dt><dd id="now">–</dd></div>
-<div class="r"><dt>Last full 15 minutes</dt><dd id="last">–</dd></div>
-<div class="r"><dt>Odds next one is up</dt><dd id="odds">–</dd></div>
-<div class="r"><dt>Typical move</dt><dd id="swing">–</dd></div>
-<div class="r"><dt>Past calls that were right</dt><dd id="score">–</dd></div>
-</dl>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Gold 15">
+<meta name="theme-color" content="#f0efec">
+<title>Gold 15 — Spot Gold</title>
+<style>
+:root{color-scheme:light;--bg:#f0efec;--paper:#fbfaf8;--fg:#292822;--dim:#77756f;--gold:#a57b22;--gold-light:#e4ca82;--line:#e6e2d9;--green:#417a5a;--red:#a64d40}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:calc(env(safe-area-inset-top) + 22px) 18px calc(env(safe-area-inset-bottom) + 28px)}
+main{max-width:520px;margin:0 auto}
+header{display:flex;align-items:center;justify-content:space-between;margin:0 2px 18px}
+.brand{display:flex;align-items:center;gap:10px}
+.mark{display:grid;place-items:center;width:34px;height:34px;border:1px solid #d5bd79;border-radius:50%;color:var(--gold);font:600 16px Georgia,serif}
+h1{font-size:15px;letter-spacing:.02em;margin:0;font-weight:650}
+.eyebrow{font-size:10px;color:var(--dim);letter-spacing:.15em;text-transform:uppercase}
+.live{display:flex;align-items:center;gap:7px;color:var(--dim);font-size:11px}
+.dot{width:7px;height:7px;border-radius:50%;background:#c1a55d;box-shadow:0 0 0 3px #c1a55d22}
+.hero{position:relative;overflow:hidden;min-height:260px;padding:24px 23px;border:1px solid #ebe6db;border-radius:23px;background:linear-gradient(135deg,#fffefa 0%,#f8f6f1 58%,#eeece7 100%);box-shadow:0 12px 35px #39311b0a}
+.hero-copy{position:relative;z-index:1;max-width:65%}
+.bitcoin-card{position:relative;overflow:hidden;margin-top:15px;padding:22px 23px;border:1px solid #ebe6db;border-radius:21px;background:linear-gradient(135deg,#fffefa 0%,#f8f6f1 58%,#eeece7 100%);box-shadow:0 12px 35px #39311b0a}
+.bitcoin-card .hero-copy{max-width:100%}
+.bitcoin-card #btc-price{font:500 clamp(34px,9vw,46px)/1.08 Georgia,"Times New Roman",serif;letter-spacing:-.04em;margin:9px 0 6px}
+.bitcoin-card #btc-change{font-size:13px;font-weight:600;color:var(--dim)}
+.bitcoin-card #btc-status{font-size:11px;color:var(--dim);margin-top:13px}
+.btc-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:18px;padding-top:13px;border-top:1px solid var(--line)}
+.btc-stat-label{font-size:9px;color:var(--dim)}
+.btc-stat-value{font-size:12px;font-weight:650;margin-top:4px;font-variant-numeric:tabular-nums}
+.hero-label{font-size:11px;color:var(--dim);letter-spacing:.1em;text-transform:uppercase}
+#price{font:500 clamp(38px,11vw,50px)/1.08 Georgia,"Times New Roman",serif;letter-spacing:-.04em;margin:10px 0 7px;white-space:nowrap}
+#change{font-size:13px;font-weight:600;color:var(--dim)}
+#status{font-size:11px;color:var(--dim);margin-top:19px;max-width:270px}
+.marble-texture{position:absolute;inset:0;width:100%;height:100%}
+.section-title{display:flex;justify-content:space-between;align-items:baseline;margin:25px 3px 11px}
+.section-title h2{font-size:13px;margin:0;font-weight:650}
+.section-title span{font-size:10px;color:var(--dim)}
+.chart-card{padding:14px 14px 10px;border:1px solid var(--line);border-radius:17px;background:var(--paper)}
+.chart-tools,.backup-tools{display:flex;align-items:center;gap:7px}
+.chart-tools{justify-content:space-between;margin-bottom:8px}
+.timeframe-scroll{display:flex;gap:4px;overflow-x:auto;max-width:calc(100% - 76px);padding:1px 2px 4px;scrollbar-width:none}
+.timeframe-scroll::-webkit-scrollbar{display:none}
+.timeframe,.chart-mode,.zoom-toggle,.upload-button{border:1px solid var(--line);border-radius:9px;background:#fffefa;color:var(--dim);font:600 10px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:7px 8px;cursor:pointer;white-space:nowrap}
+.timeframe[aria-pressed="true"],.chart-mode[aria-pressed="true"]{border-color:#b99a50;background:#f7f0dd;color:#735714}
+.chart-actions{display:flex;gap:5px}
+.zoom-toggle{color:#785b18}
+.trace-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:2px 0 9px;padding:8px 9px;border:1px solid var(--line);border-radius:11px;background:#fffefa}
+.trace-toggle,.trace-tools select,.trace-apply{border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--dim);font:600 10px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:7px 8px}
+.trace-toggle[aria-pressed="true"]{border-color:#b99a50;background:#f7f0dd;color:#735714}
+.trace-apply{border-color:#b99a50;background:#f7f0dd;color:#735714;cursor:pointer;white-space:nowrap}
+.trace-tools label{display:flex;align-items:center;gap:5px;color:var(--dim);font-size:9px}
+.trace-tools select{padding:6px;max-width:100%}
+.trace-hint{margin-left:auto;color:var(--dim);font-size:9px}
+.custom-range{display:none;align-items:end;gap:7px;margin:2px 0 9px;padding:8px;border:1px solid var(--line);border-radius:11px;background:#fffefa}
+.custom-range.open{display:flex}
+.custom-range label{display:flex;flex-direction:column;gap:3px;flex:1;color:var(--dim);font-size:9px}
+.custom-range input{min-width:0;width:100%;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--fg);font-size:11px;padding:7px}
+.custom-range button{border:1px solid #b99a50;border-radius:8px;background:#f7f0dd;color:#735714;font-size:10px;font-weight:650;padding:8px}
+#chart{display:block;width:100%;height:230px;touch-action:none;cursor:crosshair}
+.chart-wrap{position:relative}
+.chart-tooltip{position:absolute;display:none;z-index:3;pointer-events:none;min-width:150px;padding:7px 9px;border:1px solid #dad3c2;border-radius:8px;background:#fffefcf2;box-shadow:0 8px 22px #3e352024;color:var(--fg);font-size:10px;line-height:1.55}
+.chart-foot{display:flex;justify-content:space-between;color:var(--dim);font-size:10px;padding:0 2px}
+.chart-note{font-size:10px;line-height:1.45;color:var(--dim);margin:7px 2px 0}
+#chart-source{color:#785b18}
+.backup-tools{justify-content:space-between;flex-wrap:wrap;margin-top:8px}
+.upload-button{color:#785b18;border-color:#d6c38f}
+.backup-help{font-size:10px;color:var(--dim)}
+#backup-status{flex-basis:100%;min-height:14px;font-size:10px;color:var(--dim)}
+#backup-file{display:none}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{min-height:93px;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--paper)}
+.stat-label{font-size:10px;color:var(--dim);line-height:1.35}
+.stat-value{font:500 21px/1.2 Georgia,"Times New Roman",serif;margin-top:8px;letter-spacing:-.02em}
+.stat-note{font-size:10px;color:var(--dim);margin-top:4px}
+.download{display:block;margin-top:20px;padding:13px 16px;border:1px solid #b59853;border-radius:13px;color:#785b18;font-size:13px;font-weight:600;text-align:center;text-decoration:none;background:#fffdf8}
+.footnote{font-size:10px;line-height:1.55;color:var(--dim);text-align:center;margin:14px 7px 0}
+@media(min-width:480px){body{padding-left:24px;padding-right:24px}.hero{min-height:280px;padding:28px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <div class="brand"><div class="mark" aria-hidden="true">Au</div><div><h1>GOLD 15</h1><div class="eyebrow">Spot market</div></div></div>
+ <div class="live"><span class="dot"></span><span id="live-label">Connecting</span></div>
+</header>
+<section class="hero" aria-label="Current gold price">
+ <div class="hero-copy">
+  <div class="hero-label">Gold · XAU / USD</div>
+  <div id="price">—</div>
+  <div id="change">Waiting for price</div>
+  <div id="status">Loading recent market history…</div>
+ </div>
+ <svg class="marble-texture" viewBox="0 0 520 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs>
+   <linearGradient id="marble" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fffefa"/><stop offset=".52" stop-color="#f8f7f3"/><stop offset="1" stop-color="#e7e5df"/></linearGradient>
+   <linearGradient id="vein" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff1ba"/><stop offset=".4" stop-color="#a77c20"/><stop offset=".68" stop-color="#ead18a"/><stop offset="1" stop-color="#8d681b"/></linearGradient>
+  </defs>
+  <rect width="520" height="300" fill="url(#marble)"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+   <path d="M-22 221 47 198 88 205 125 166 171 176 211 127 255 138 296 91 339 104 381 57 426 68 467 30 543 47" stroke="#d0cec7" stroke-width="2"/>
+   <path d="M-22 224 47 201 88 208 125 169 171 179 211 130 255 141 296 94 339 107 381 60 426 71 467 33 543 50" stroke="url(#vein)" stroke-width="3.5"/>
+   <path d="m47 198 8-53 34-26-8-43 43-21 27-48m20 145-8-46 30-31-12-47 41-18 17-36m77 120-6-44 34-28-5-40 37-20 12-46" stroke="#c4c1b9" stroke-width="1.6"/>
+   <path d="m88 205 19 38-10 35m74-102 21 39-4 54m67-131 18 37-9 49m75-132 23 34-3 47m67-79 13 40-12 39" stroke="#d0cec7" stroke-width="1.5"/>
+   <path d="m-15 80 63 18 34-15 38 15 34-27 45 12 32-30 43 15 35-27 44 14 35-25 69 14m-432 2 63 18 34-15 38 15 34-27 45 12 32-30 43 15 35-27 44 14 35-25 69 14" stroke="url(#vein)" stroke-width="2"/>
+   <path d="m-10 282 73-25 42 13 36-32 44 7 28-29 42 9 34-34 47 13 29-34 50 10 32-33 86 21" stroke="#d4d1c9" stroke-width="1.8"/>
+  </g>
+ </svg>
+</section>
+<section class="bitcoin-card" aria-label="Bitcoin live price">
+ <div class="hero-copy">
+  <div class="hero-label">Bitcoin · BTC / USD</div>
+  <div id="btc-price">—</div>
+  <div id="btc-change">Waiting for Bitcoin quote</div>
+  <div id="btc-status">Connecting to market data…</div>
+ </div>
+ <div class="btc-stats">
+  <div><div class="btc-stat-label">24h high</div><div class="btc-stat-value" id="btc-high">—</div></div>
+  <div><div class="btc-stat-label">24h low</div><div class="btc-stat-value" id="btc-low">—</div></div>
+  <div><div class="btc-stat-label">Updated</div><div class="btc-stat-value" id="btc-updated">—</div></div>
+ </div>
+</section>
+<p class="footnote">Bitcoin spot price from Coinbase Exchange (BTC-USD), refreshed every 30 seconds. Gold spot price from Gold-API.com. Market prices may be delayed. Not financial advice.</p>
 <a class="download" href="./index.html" download="gold-15.html">Download Gold 15</a>
-<p>Spot gold (XAU/USD) from Gold-API.com, per troy ounce. The app records its own 15-minute bars, only while it is open on screen. Odds are not advice.</p>
-<script>
-const $=id=>document.getElementById(id), usd=n=>'$'+n.toFixed(2), pct=n=>(n>=0?'+':'')+n.toFixed(2)+'%';
-async function load(){
- try{
-  const r=await fetch('https://api.gold-api.com/price/XAU',{cache:'no-store'});
-  if(!r.ok) throw 0;
-  const j=await r.json(), p=+j.price, t=Date.now()/1000;
-  if(!(p>0)) throw 0;
-  $('price').textContent=usd(p);
-  if(t-Date.parse(j.updatedAt)/1000>300){$('status').textContent='Market closed or price is old. Not recording.';return;}
-  // bar: [start, first seen, last seen, open, close]
-  const at=Math.floor(t/900)*900; let b=bars[bars.length-1];
-  if(!b||b[0]!==at){b=[at,t,t,p,p];bars.push(b);} b[2]=t; b[4]=p;
-  bars=bars.slice(-3000);
-  try{localStorage.setItem('bars',JSON.stringify(bars));}catch(e){}
-  const full=x=>x[1]<=x[0]+120&&x[2]>=x[0]+780;
-  const done=bars.filter(x=>x[0]<at&&full(x)), move=x=>(x[4]/x[3]-1)*100;
-  const seen={'1':[0,0],'-1':[0,0]}; let right=0,calls=0;
-  for(let i=1;i<done.length;i++){
-   const d=Math.sign(done[i][4]-done[i][3]), prev=Math.sign(done[i-1][4]-done[i-1][3]);
-   if(!d||!prev||done[i][0]-done[i-1][0]!==900) continue;
-   const s=seen[prev];
-   if(s[1]>=20&&s[0]*2!==s[1]){calls++; if((s[0]*2>s[1]?1:-1)===d) right++;}
-   s[1]++; if(d>0) s[0]++;
-  }
-   const last=done[done.length-1], fresh=last&&at-last[0]===900;
-  const s=fresh?seen[Math.sign(last[4]-last[3])]:null, m=done.slice(-20).map(x=>Math.abs(x[4]-x[3])).sort((a,b)=>a-b);
-  $('now').textContent=pct(move(b))+(b[1]>at+120?' (partial)':'');
-  $('last').textContent=fresh?pct(move(last)):'Still recording';
-  $('odds').textContent=s&&s[1]>=20?Math.round(100*s[0]/s[1])+'% ('+s[1]+' cases)':'Collecting data';
-  $('swing').textContent=m.length?'±'+usd(m[Math.floor(m.length/2)]):'Collecting data';
-  $('score').textContent=calls?Math.round(100*right/calls)+'% of '+calls:'Not enough data';
-  $('status').textContent='Updated '+new Date().toLocaleTimeString()+'. '+done.length+' full bars saved.';
- }catch(e){$('status').textContent='Could not reach the price feed. Retrying in 30 seconds.';}
-}
+</main>
+<script type="text/plain" id="legacy-chart-script">
+const $=id=>document.getElementById(id);
+const usd=n=>'$'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const pct=n=>(n>=0?'+':'')+n.toFixed(2)+'%';
+const interval=900, historyUrl='https://query1.finance.yahoo.com/v8/finance/chart/XAUUSD%3DX?range=60d&interval=15m';
+const frameNames={900:'15-minute',3600:'1-hour',14400:'4-hour',86400:'daily'};
+const ranges=[['1 hour',3600],['6 hours',21600],['12 hours',43200],['24 hours',86400],['3 days',259200],['7 days',604800],['30 days',2592000],['60 days',5184000]];
+let selectedFrame=interval;
+let visibleCandles=60;
+let selectedRange=3;
 let bars=[];
-try{bars=JSON.parse(localStorage.getItem('bars'))||[];}catch(e){}
-load(); setInterval(()=>{if(!document.hidden)load();},30000);
-</script></body></html>
+try{const saved=JSON.parse(localStorage.getItem('bars')||'[]');if(Array.isArray(saved))bars=saved.filter(normalizeBar);}catch(e){}
+function normalizeBar(b){
+ if(!Array.isArray(b)||b.length<5||!b.slice(0,5).every(Number.isFinite)||b[0]<=0||b[3]<=0||b[4]<=0)return false;
+ if(!Number.isFinite(b[5]))b[5]=Math.max(b[3],b[4]);
+ if(!Number.isFinite(b[6]))b[6]=Math.min(b[3],b[4]);
+ return b[5]>=Math.max(b[3],b[4])&&b[6]<=Math.min(b[3],b[4])&&b[5]>=b[6];
+}
+function saveBars(){
+ try{localStorage.setItem('bars',JSON.stringify(bars.slice(-6000)));return true;}
+ catch(error){console.warn('Could not save gold bars locally:',error);return false;}
+}
+function setChange(node,value){node.textContent=value;node.style.color=value.startsWith('+')?'var(--green)':value.startsWith('-')?'var(--red)':'var(--dim)';}
+function aggregateBars(data,frame){
+ const grouped=new Map();
+ for(const b of data){
+  const start=Math.floor(b[0]/frame)*frame;
+  const candle=grouped.get(start);
+  if(!candle)grouped.set(start,[start,b[1],b[2],b[3],b[4],b[5],b[6]]);
+  else{candle[2]=b[2];candle[4]=b[4];candle[5]=Math.max(candle[5],b[5]);candle[6]=Math.min(candle[6],b[6]);}
+ }
+ return Array.from(grouped.values()).sort((a,b)=>a[0]-b[0]);
+}
+function drawChart(data){
+ const canvas=$('chart'),rect=canvas.getBoundingClientRect(),ratio=window.devicePixelRatio||1;
+ if(!rect.width)return;
+ const height=190;canvas.width=rect.width*ratio;canvas.height=height*ratio;
+ const ctx=canvas.getContext('2d');ctx.scale(ratio,ratio);ctx.clearRect(0,0,rect.width,height);
+ const rangeStart=Date.now()/1000-ranges[selectedRange][1];
+ const candles=aggregateBars(data.filter(bar=>bar[0]>=rangeStart),selectedFrame).slice(-visibleCandles);
+ ctx.font='9px -apple-system, sans-serif';ctx.fillStyle='#8c877c';
+ if(!candles.length){ctx.fillText('No candles yet — upload a backup CSV.',8,35);return;}
+ const low=Math.min(...candles.map(b=>b[6])),high=Math.max(...candles.map(b=>b[5]));
+ const pad=(high-low)||Math.max(high*.001,1),min=low-pad*.08,max=high+pad*.08,range=max-min;
+ const left=48,right=4,top=12,bottom=157,width=Math.max(1,rect.width-left-right),step=width/candles.length;
+ const y=value=>top+(max-value)*(bottom-top)/range;
+ for(let i=0;i<3;i++){
+  const gy=top+i*(bottom-top)/2;
+  ctx.beginPath();ctx.moveTo(left,gy);ctx.lineTo(rect.width-right,gy);ctx.strokeStyle='#eeeae1';ctx.lineWidth=1;ctx.stroke();
+  ctx.fillStyle='#8c877c';ctx.textAlign='left';ctx.fillText(usd(max-i*range/2),1,gy+3);
+ }
+ const levelsAt=index=>{
+  const prior=candles.slice(Math.max(0,index-30),index);
+  if(prior.length<5)return null;
+  return{support:Math.min(...prior.map(b=>b[6])),resistance:Math.max(...prior.map(b=>b[5]))};
+ };
+ const signals=[];
+ for(let i=5;i<candles.length;i++){
+  const levels=levelsAt(i),bar=candles[i];if(!levels||levels.resistance<=levels.support)continue;
+  const tolerance=Math.max((levels.resistance-levels.support)*.06,bar[4]*.00015);
+  if(bar[6]<=levels.support+tolerance&&bar[4]>bar[3]&&bar[4]>=levels.support)
+   signals.push({type:'BUY',index:i,target:levels.resistance});
+  else if(bar[5]>=levels.resistance-tolerance&&bar[4]<bar[3]&&bar[4]<=levels.resistance)
+   signals.push({type:'SELL',index:i,target:levels.support});
+ }
+ const currentLevels=levelsAt(candles.length-1);
+ const drawTag=(text,x,centerY,color,align='left')=>{
+  ctx.font='bold 8px -apple-system, sans-serif';
+  const textWidth=ctx.measureText(text).width,boxWidth=textWidth+8,boxHeight=14;
+  const boxX=align==='right'?x-boxWidth:align==='center'?x-boxWidth/2:x;
+  const boxY=Math.max(top,Math.min(bottom-boxHeight,centerY-boxHeight/2));
+  ctx.fillStyle='#fffefa';ctx.fillRect(boxX,boxY,boxWidth,boxHeight);
+  ctx.fillStyle=color;ctx.textAlign='left';ctx.fillText(text,boxX+4,boxY+10);
+ };
+ candles.forEach((b,i)=>{
+  const x=left+(i+.5)*step,up=b[4]>=b[3],color=up?'#4b8865':'#b05a4d';
+  ctx.beginPath();ctx.moveTo(x,y(b[5]));ctx.lineTo(x,y(b[6]));ctx.strokeStyle=color;ctx.lineWidth=Math.min(1.5,Math.max(1,step*.22));ctx.stroke();
+  const bodyTop=y(Math.max(b[3],b[4])),bodyBottom=y(Math.min(b[3],b[4]));
+  const bodyWidth=Math.min(9,Math.max(1.5,step*.64)),bodyHeight=Math.max(1,bodyBottom-bodyTop);
+  ctx.fillStyle=up?'#eaf2eb':'#f6e8e4';ctx.strokeStyle=color;ctx.lineWidth=1;
+  ctx.fillRect(x-bodyWidth/2,bodyTop,bodyWidth,bodyHeight);ctx.strokeRect(x-bodyWidth/2,bodyTop,bodyWidth,bodyHeight);
+ });
+ if(currentLevels&&currentLevels.resistance>currentLevels.support){
+  const drawLevel=(value,label,color)=>{
+   const levelY=y(value);
+   ctx.beginPath();ctx.setLineDash([4,3]);ctx.moveTo(left,levelY);ctx.lineTo(rect.width-right,levelY);
+   ctx.strokeStyle=color;ctx.lineWidth=1;ctx.stroke();ctx.setLineDash([]);
+   drawTag(label+' '+usd(value),rect.width-right,levelY,color,'right');
+  };
+  drawLevel(currentLevels.resistance,'RESISTANCE','#9b6338');
+  drawLevel(currentLevels.support,'SUPPORT','#527858');
+ }
+ const visibleSignals=signals.slice(-3);
+ for(const signal of visibleSignals){
+  const candle=candles[signal.index],x=left+(signal.index+.5)*step;
+  const color=signal.type==='BUY'?'#417a5a':'#a64d40',yPoint=signal.type==='BUY'?y(candle[6])+7:y(candle[5])-7;
+  ctx.beginPath();
+  if(signal.type==='BUY'){ctx.moveTo(x,yPoint-4);ctx.lineTo(x-4,yPoint+3);ctx.lineTo(x+4,yPoint+3);}
+  else{ctx.moveTo(x,yPoint+4);ctx.lineTo(x-4,yPoint-3);ctx.lineTo(x+4,yPoint-3);}
+  ctx.closePath();ctx.fillStyle=color;ctx.fill();
+  drawTag(signal.type,x,yPoint+(signal.type==='BUY'?12:-12),color,'center');
+ }
+ const lastSignal=signals[signals.length-1];
+ if(lastSignal){
+  const signalX=left+(lastSignal.index+.5)*step,targetY=y(lastSignal.target);
+  ctx.beginPath();ctx.setLineDash([3,3]);ctx.moveTo(signalX,targetY);ctx.lineTo(rect.width-right,targetY);
+  ctx.strokeStyle='#a98231';ctx.lineWidth=1;ctx.stroke();ctx.setLineDash([]);
+  drawTag('TARGET '+usd(lastSignal.target),rect.width-right,targetY,'#8a681f','right');
+ }
+ ctx.fillStyle='#8c877c';ctx.textAlign='left';
+ const stamp=b=>new Date(b[0]*1000).toLocaleString(undefined,selectedFrame>=86400?{month:'short',day:'numeric'}:{hour:'numeric',minute:'2-digit'});
+ ctx.fillText(stamp(candles[0]),left,179);
+ if(candles.length>2){ctx.textAlign='center';ctx.fillText(stamp(candles[Math.floor(candles.length/2)]),left+width/2,179);}
+ ctx.textAlign='right';ctx.fillText(stamp(candles[candles.length-1]),rect.width-right,179);
+}
+function updateStats(){
+ const now=Math.floor(Date.now()/1000/interval)*interval;
+ const full=b=>b[0]<now&&b[1]<=b[0]+120&&b[2]>=b[0]+780;
+ const done=bars.filter(full).sort((a,b)=>a[0]-b[0]);
+ const live=bars.find(b=>b[0]===now),last=done[done.length-1],move=b=>(b[4]/b[3]-1)*100;
+ const seen={'1':[0,0],'-1':[0,0]};let right=0,calls=0;
+ for(let i=1;i<done.length;i++){
+  const d=Math.sign(done[i][4]-done[i][3]),prev=Math.sign(done[i-1][4]-done[i-1][3]);
+  if(!d||!prev||done[i][0]-done[i-1][0]!==interval)continue;
+  const s=seen[prev];if(s[1]>=20&&s[0]*2!==s[1]){calls++;if((s[0]*2>s[1]?1:-1)===d)right++;}
+  s[1]++;if(d>0)s[0]++;
+ }
+ const oddsBar=last&&last[0]===now-interval?seen[Math.sign(last[4]-last[3])]:null;
+ const recent=done.slice(-20).map(b=>Math.abs(b[4]-b[3])).sort((a,b)=>a-b);
+ if(live){$('price').textContent=usd(live[4]);setChange($('change'),pct(move(live))+' this 15 minutes');}
+ else if(last){$('price').textContent=usd(last[4]);setChange($('change'),pct(move(last))+' last completed bar');}
+ $('now').textContent=live?pct(move(live)):'—';if(live)setChange($('now'),pct(move(live)));
+ $('last').textContent=last?pct(move(last)):'—';if(last)setChange($('last'),pct(move(last)));
+ $('odds').textContent=oddsBar&&oddsBar[1]>=20?Math.round(100*oddsBar[0]/oddsBar[1])+'%':'Collecting';
+ $('swing').textContent=recent.length?'±'+usd(recent[Math.floor(recent.length/2)]):'—';
+ $('score').textContent=calls?Math.round(100*right/calls)+'%':'Not enough data';
+ $('history-count').textContent=done.length.toLocaleString();
+ const chartBars=bars.filter(b=>b[0]<=now&&b[0]>=now-ranges[selectedRange][1]).sort((a,b)=>a[0]-b[0]);
+ const chartCandles=aggregateBars(chartBars,selectedFrame).slice(-visibleCandles);
+ $('timeframe-label').textContent=(frameNames[selectedFrame]||'15-minute')+' candles';
+ $('zoom-value').textContent=visibleCandles+' candles';
+ $('range-value').textContent=ranges[selectedRange][0];
+ $('chart-start').textContent=chartCandles.length?new Date(chartCandles[0][0]*1000).toLocaleDateString(undefined,{month:'short',day:'numeric'}):'No data';
+ drawChart(chartBars);
+}
+async function loadHistory(){
+ try{
+  const response=await fetch(historyUrl,{cache:'no-store'});if(!response.ok)throw new Error('Historical feed returned '+response.status);
+  const payload=await response.json(),result=payload.chart&&payload.chart.result&&payload.chart.result[0];
+  if(!result)throw new Error(payload.chart?.error?.description||'No historical candles returned');
+  const timestamps=result.timestamp||[],quote=result.indicators?.quote?.[0];if(!quote)throw new Error('Historical candles were incomplete');
+  const history=[];
+  for(let i=0;i<timestamps.length;i++){
+   const open=Number(quote.open[i]),close=Number(quote.close[i]);if(!Number.isFinite(open)||!Number.isFinite(close)||open<=0||close<=0)continue;
+   const rawHigh=Number(quote.high?.[i]),rawLow=Number(quote.low?.[i]);
+   const high=Number.isFinite(rawHigh)?rawHigh:Math.max(open,close),low=Number.isFinite(rawLow)?rawLow:Math.min(open,close);
+   const at=Math.floor(timestamps[i]/interval)*interval;
+   history.push([at,at+1,at+899,open,close,high,low]);
+  }
+  if(!history.length)throw new Error('The history feed returned no usable candles.');
+  const combined=new Map(history.map(b=>[b[0],b]));
+  for(const b of bars)combined.set(b[0],b);
+  bars=Array.from(combined.values()).sort((a,b)=>a[0]-b[0]).slice(-6000);
+  saveBars();$('status').textContent=history.length.toLocaleString()+' historical 15-minute bars loaded.';
+  $('chart-source').textContent='Loaded '+history.length.toLocaleString()+' historical 15-minute candles; chart also includes live Gold-API updates.';
+  updateStats();
+ }catch(error){
+  console.warn('Historical gold data unavailable:',error);
+  $('chart-source').textContent='Historical candles unavailable ('+error.message+'). Chart uses saved or live bars only; upload CSV to backfill.';
+  $('status').textContent=bars.length?'Using previously saved price history; historical refresh unavailable.':'Historical data is unavailable right now.';
+  updateStats();
+ }
+}
+async function loadLive(){
+ try{
+  const response=await fetch('https://api.gold-api.com/price/XAU',{cache:'no-store'});if(!response.ok)throw new Error('Price feed returned '+response.status);
+  const quote=await response.json(),price=Number(quote.price),timestamp=Date.parse(quote.updatedAt)/1000,now=Date.now()/1000;
+  if(!(price>0)||!Number.isFinite(timestamp))throw new Error('Price feed returned invalid quote data');
+  if(now-timestamp>300){$('live-label').textContent='Quote delayed';$('status').textContent='The live quote is delayed; historical bars remain available.';updateStats();return;}
+  const at=Math.floor(now/interval)*interval,index=bars.findIndex(b=>b[0]===at),existing=index<0?null:bars[index];
+  if(existing){existing[2]=now;existing[4]=price;existing[5]=Math.max(existing[5],price);existing[6]=Math.min(existing[6],price);}
+  else bars.push([at,now,now,price,price,price,price]);
+  bars.sort((a,b)=>a[0]-b[0]);bars=bars.slice(-6000);saveBars();
+  $('live-label').textContent='Live';$('status').textContent='Updated '+new Date().toLocaleTimeString()+'.';
+  updateStats();
+ }catch(error){
+  console.warn('Live gold quote unavailable:',error);
+  $('live-label').textContent='Offline';
+  if(!bars.length)$('status').textContent='Price feed unavailable. Check your connection and retry.';
+  updateStats();
+ }
+}
+loadHistory().finally(()=>loadLive());
+setInterval(()=>{if(!document.hidden)loadLive();},30000);
+window.addEventListener('resize',()=>updateStats());
+const rangeSlider=$('range-slider');
+rangeSlider.addEventListener('input',()=>{
+ selectedRange=Number(rangeSlider.value);updateStats();
+});
+const zoomSlider=$('zoom-slider');
+$('zoom-toggle').addEventListener('click',()=>{
+ const controls=$('zoom-controls'),expanded=$('zoom-toggle').getAttribute('aria-expanded')==='true';
+ $('zoom-toggle').setAttribute('aria-expanded',String(!expanded));controls.hidden=expanded;
+});
+function setVisibleCandles(value){
+ visibleCandles=Math.max(Number(zoomSlider.min),Math.min(Number(zoomSlider.max),Math.round(value/4)*4));
+ zoomSlider.value=String(visibleCandles);$('zoom-value').textContent=visibleCandles+' candles';updateStats();
+}
+zoomSlider.addEventListener('input',()=>setVisibleCandles(Number(zoomSlider.value)));
+$('zoom-in').addEventListener('click',()=>setVisibleCandles(visibleCandles-12));
+$('zoom-out').addEventListener('click',()=>setVisibleCandles(visibleCandles+12));
+document.querySelectorAll('.timeframe').forEach(button=>button.addEventListener('click',()=>{
+ selectedFrame=Number(button.dataset.frame);
+ document.querySelectorAll('.timeframe').forEach(option=>option.setAttribute('aria-pressed',String(option===button)));
+ updateStats();
+}));
+$('upload-button').addEventListener('click',()=>$('backup-file').click());
+$('backup-file').addEventListener('change',async event=>{
+ const file=event.target.files?.[0];if(!file)return;
+ try{
+  if(file.size>5_000_000)throw new Error('Choose a CSV smaller than 5 MB.');
+  const lines=(await file.text()).replace(/^\uFEFF/,'').split(/\r?\n/).filter(line=>line.trim());
+  if(lines.length<2)throw new Error('CSV needs a header and at least one candle row.');
+  if(lines.length>10001)throw new Error('CSV is limited to 10,000 rows.');
+  const fields=line=>{
+   const result=[];let value='',quoted=false;
+   for(let i=0;i<line.length;i++){
+    const char=line[i];
+    if(char==='"'&&quoted&&line[i+1]==='"'){value+='"';i++;}
+    else if(char==='"')quoted=!quoted;
+    else if(char===','&&!quoted){result.push(value.trim());value='';}
+    else value+=char;
+   }
+   if(quoted)throw new Error('CSV contains an unclosed quoted field.');
+   result.push(value.trim());return result;
+  };
+  const header=fields(lines[0]).map(value=>value.toLowerCase());
+  const find=names=>header.findIndex(name=>names.includes(name));
+  const columns={time:find(['timestamp','time','datetime','date']),open:find(['open']),high:find(['high']),low:find(['low']),close:find(['close'])};
+  if(Object.values(columns).some(index=>index<0))throw new Error('Required columns: timestamp, open, high, low, close.');
+  const imported=[];
+  for(let i=1;i<lines.length;i++){
+   const row=fields(lines[i]);if(row.length<header.length)throw new Error('Malformed CSV row '+(i+1)+'.');
+   const timeText=row[columns.time],numericTime=Number(timeText);
+   const timestamp=/^\d{10,13}(?:\.\d+)?$/.test(timeText)?(numericTime>1e12?numericTime/1000:numericTime):Date.parse(timeText)/1000;
+   const value=key=>Number(row[columns[key]].replace(/[,$\s]/g,''));
+   const open=value('open'),high=value('high'),low=value('low'),close=value('close');
+   if(!Number.isFinite(timestamp)||timestamp<=0||![open,high,low,close].every(Number.isFinite)||low<=0||high<Math.max(open,close)||low>Math.min(open,close))throw new Error('Invalid timestamp or OHLC values on row '+(i+1)+'.');
+   const start=Math.floor(timestamp/interval)*interval;
+   imported.push([start,start+1,start+899,open,close,high,low]);
+  }
+  const merged=new Map(bars.map(bar=>[bar[0],bar]));
+  for(const bar of imported)merged.set(bar[0],bar);
+  bars=Array.from(merged.values()).sort((a,b)=>a[0]-b[0]).slice(-6000);
+  const saved=saveBars();
+  $('backup-status').textContent='Imported '+imported.length.toLocaleString()+' candles; '+(saved?'saved locally.':'loaded for this session, but browser storage is unavailable.');
+  updateStats();
+ }catch(error){$('backup-status').textContent=error.message;console.warn('Backup CSV import failed:',error);}
+ finally{event.target.value='';}
+});
+</script>
+<script type="text/plain" id="disabled-chart-script">
+const $=id=>document.getElementById(id);
+const usd=n=>'$'+Number(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const pct=n=>(n>=0?'+':'')+Number(n).toFixed(2)+'%';
+const timeframe={
+ '1m':{label:'1-minute candles',range:'7d',interval:'1m',aggregate:null},
+ '5m':{label:'5-minute candles',range:'60d',interval:'5m',aggregate:null},
+ '15m':{label:'15-minute candles',range:'60d',interval:'15m',aggregate:null},
+ '30m':{label:'30-minute candles',range:'60d',interval:'30m',aggregate:null},
+ '1h':{label:'1-hour candles',range:'1y',interval:'1h',aggregate:null},
+ '4h':{label:'4-hour candles',range:'1y',interval:'1h',aggregate:14400},
+ '12h':{label:'12-hour candles',range:'2y',interval:'1h',aggregate:43200},
+ '24h':{label:'24-hour candles',range:'2y',interval:'1h',aggregate:86400},
+ '1d':{label:'1-day candles',range:'10y',interval:'1d',aggregate:null},
+ '7d':{label:'7-day candles',range:'10y',interval:'1d',aggregate:604800},
+ '1mo':{label:'1-month candles',range:'10y',interval:'1d',aggregate:2592000},
+ '3mo':{label:'3-month candles',range:'10y',interval:'1d',aggregate:7776000},
+ '6mo':{label:'6-month candles',range:'10y',interval:'1d',aggregate:15552000},
+ '1y':{label:'1-year candles',range:'10y',interval:'1d',aggregate:31536000},
+ 'all':{label:'All available candles',range:'max',interval:'1d',aggregate:null}
+};
+let selectedTime='15m';
+let chartSeries=[];
+let historySeries=[];
+let chartView={start:0,end:0};
+let chartMode='candles';
+let showTickTrace=false;
+let appliedTickRange=60;
+let appliedTickStep=1;
+let crosshair=null;
+let dragging=null;
+let livePrice=null;
+let liveUpdate=null;
+let ticks=[];
+let bars=[];
+try{const saved=JSON.parse(localStorage.getItem('gold-candles-v2')||'[]');if(Array.isArray(saved))bars=saved.filter(validBar);}catch(e){}
+if(!bars.length){
+ try{
+  const prior=JSON.parse(localStorage.getItem('bars')||'[]');
+  if(Array.isArray(prior))bars=prior.map(b=>{
+   if(!Array.isArray(b)||b.length<5)return null;
+   const open=Number(b.length>=7?b[3]:b[3]),close=Number(b[4]);
+   if(!Number.isFinite(b[0])||!Number.isFinite(open)||!Number.isFinite(close)||open<=0||close<=0)return null;
+   const high=b.length>=7?Number(b[5]):Math.max(open,close),low=b.length>=7?Number(b[6]):Math.min(open,close);
+   return[Math.floor(Number(b[0])/900)*900,open,high,low,close,Math.max(high,open,close),Math.min(low,open,close),0];
+  }).filter(validBar);
+  if(bars.length)saveBars();
+ }catch(e){}
+}
+try{const saved=JSON.parse(localStorage.getItem('ticks')||'[]');if(Array.isArray(saved))ticks=saved.filter(t=>Array.isArray(t)&&Number.isFinite(t[0])&&Number.isFinite(t[1])&&t[0]>Date.now()/1000-86400&&t[1]>0).slice(-5000);}catch(e){}
+
+function validBar(b){
+ return Array.isArray(b)&&b.length>=7&&b.slice(0,7).every(v=>typeof v==='number'&&Number.isFinite(v))&&b[0]>0&&b[5]>=b[6];
+}
+function saveBars(){
+ try{localStorage.setItem('gold-candles-v2',JSON.stringify(bars.slice(-10000)));}catch(e){}
+}
+function saveTicks(){
+ const cutoff=Date.now()/1000-86400;ticks=ticks.filter(t=>t[0]>=cutoff).slice(-5000);
+ try{localStorage.setItem('ticks',JSON.stringify(ticks));}catch(e){}
+}
+function tickSeries(){
+ const now=Date.now()/1000,span=appliedTickRange*60,start=now-span,step=appliedTickStep*60;
+ const buckets=new Map();
+ for(const [time,price] of ticks){
+  if(time<start||time>now)continue;
+  const at=Math.floor(time/step)*step;
+  const prior=buckets.get(at);
+  if(!prior)buckets.set(at,[at,price,price,price,price,price,price,0]);
+  else{prior[2]=Math.max(prior[2],price);prior[3]=Math.min(prior[3],price);prior[4]=price;prior[5]=Math.max(prior[5],price);prior[6]=Math.min(prior[6],price);}
+ }
+ return Array.from(buckets.values()).sort((a,b)=>a[0]-b[0]);
+}
+function updateMarketStats(){
+ const groups=new Map();
+ for(const [time,price] of ticks){
+  const at=Math.floor(time/900)*900,bar=groups.get(at);
+  if(!bar)groups.set(at,[at,time,time,price,price,price,price]);
+  else{bar[2]=time;bar[4]=price;bar[5]=Math.max(bar[5],price);bar[6]=Math.min(bar[6],price);}
+ }
+ const all=Array.from(groups.values()).sort((a,b)=>a[0]-b[0]),at=Math.floor(Date.now()/1000/900)*900;
+ const done=all.filter(b=>b[0]<at&&b[1]<=b[0]+120&&b[2]>=b[0]+780);
+ const live=all.find(b=>b[0]===at),last=done[done.length-1],move=b=>(b[4]/b[3]-1)*100;
+ const seen={'1':[0,0],'-1':[0,0]};let right=0,calls=0;
+ for(let i=1;i<done.length;i++){
+  const direction=Math.sign(done[i][4]-done[i][3]),previous=Math.sign(done[i-1][4]-done[i-1][3]);
+  if(!direction||!previous||done[i][0]-done[i-1][0]!==900)continue;
+  const sample=seen[previous];if(sample[1]>=20&&sample[0]*2!==sample[1]){calls++;if((sample[0]*2>sample[1]?1:-1)===direction)right++;}
+  sample[1]++;if(direction>0)sample[0]++;
+ }
+ const next=last&&last[0]===at-900?seen[Math.sign(last[4]-last[3])]:null;
+ const moves=done.slice(-20).map(b=>Math.abs(b[4]-b[3])).sort((a,b)=>a-b);
+ $('now').textContent=live?pct(move(live)):'—';
+ $('last').textContent=last?pct(move(last)):'—';
+ $('odds').textContent=next&&next[1]>=20?Math.round(100*next[0]/next[1])+'% ('+next[1]+' cases)':'Collecting data';
+ $('swing').textContent=moves.length?'±'+usd(moves[Math.floor(moves.length/2)]):'Collecting data';
+ $('score').textContent=calls?Math.round(100*right/calls)+'% of '+calls:'Not enough data';
+}
+function aggregateBars(data,seconds){
+ if(!seconds)return data.slice();
+ const map=new Map();
+ for(const b of data){
+  const start=Math.floor(b[0]/seconds)*seconds;
+  let c=map.get(start);
+  if(!c){c=[start,b[1],b[2],b[3],b[4],b[5],b[6],b[7]||0];map.set(start,c);}
+   else{c[2]=Math.max(c[2],b[2]);c[3]=Math.min(c[3],b[3]);c[4]=b[4];c[5]=Math.max(c[5],b[5]);c[6]=Math.min(c[6],b[6]);c[7]=(c[7]||0)+(b[7]||0);}
+ }
+ return Array.from(map.values()).sort((a,b)=>a[0]-b[0]);
+}
+function normalizeTimeframeData(result){
+ const timestamps=result.timestamp||[];
+ const quote=result.indicators?.quote?.[0]||{};
+ const adjusted=result.indicators?.adjclose?.[0]?.adjclose||[];
+ const history=[];
+ for(let i=0;i<timestamps.length;i++){
+  const open=Number(adjusted[i]??quote.open?.[i]);
+  const close=Number(adjusted[i]??quote.close?.[i]);
+  const high=Number(quote.high?.[i]),low=Number(quote.low?.[i]),volume=Number(quote.volume?.[i])||0;
+  if(![open,close,high,low].every(Number.isFinite)||open<=0||close<=0||high<=0||low<=0)continue;
+  const start=timestamps[i];
+  history.push([start,open,high,low,close,Math.max(open,close,high),Math.min(open,close,low),volume]);
+ }
+ return history.filter(validBar).sort((a,b)=>a[0]-b[0]);
+}
+function fetchYahoo(config,custom){
+ const symbol='XAUUSD=X';
+ let url=`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?`;
+ if(custom){
+  const start=Math.floor(custom.start/1000),end=Math.floor(custom.end/1000);
+  url+=`period1=${start}&period2=${end}&interval=${config.interval}&includeAdjustedClose=true`;
+ }else{
+  url+=`range=${config.range}&interval=${config.interval}&includeAdjustedClose=true`;
+ }
+ return fetch(url,{cache:'no-store'});
+}
+async function loadTimeframe(key,custom=null){
+ const config=key==='custom'?custom.config:timeframe[key];
+ if(!config)throw new Error('Unknown timeframe');
+ const cacheKey=key==='custom'?
+  `custom:${custom.start}:${custom.end}:${config.interval}`:
+  `time:${key}:${config.range}:${config.interval}`;
+ $('chart-source').textContent='Loading actual '+(key==='custom'?'custom-range':'Yahoo Finance')+' candles…';
+ try{
+  const cache=localStorage.getItem('gold-history:'+cacheKey);
+  if(cache){try{
+   const entry=JSON.parse(cache),cached=Array.isArray(entry)?entry:entry.data;
+   historySeries=cached.filter(validBar);renderChartData();
+   if(!Array.isArray(entry)&&Date.now()-entry.savedAt<300000){
+     if(!showTickTrace)$('chart-source').textContent='Loaded cached historical candles ('+historySeries.length.toLocaleString()+').';
+    return;
+   }
+  }catch(e){}}
+ }catch(e){}
+ try{
+  const response=await fetchYahoo(config,custom);
+  if(!response.ok)throw new Error('Yahoo Finance returned HTTP '+response.status);
+  const payload=await response.json();
+  const result=payload.chart?.result?.[0];
+  if(!result)throw new Error(payload.chart?.error?.description||'No historical candles returned');
+  let data=normalizeTimeframeData(result);
+  data=aggregateBars(data,config.aggregate);
+  if(!data.length)throw new Error('No usable historical OHLC candles were returned');
+  historySeries=data;
+  try{localStorage.setItem('gold-history:'+cacheKey,JSON.stringify({savedAt:Date.now(),data}));}catch(e){}
+  chartView={start:0,end:data.length};
+  renderChartData();
+  if(!showTickTrace)$('chart-source').textContent='Loaded '+data.length.toLocaleString()+' real historical candles from Yahoo Finance.';
+ }catch(error){
+  if(!historySeries.length)historySeries=aggregateBars(bars,config.aggregate);
+  renderChartData();
+  if(!showTickTrace)$('chart-source').textContent='Historical feed unavailable ('+error.message+'). Showing saved data only.';
+ }
+}
+function renderChartData(){
+ chartSeries=showTickTrace?tickSeries():historySeries.slice();
+ if(!chartView.end||chartView.end>chartSeries.length)chartView={start:0,end:chartSeries.length};
+ if(showTickTrace)$('timeframe-label').textContent='Recorded prices · every '+(appliedTickStep===1?'minute':'hour');
+ else $('timeframe-label').textContent=timeframe[selectedTime]?.label||'Custom-range candles';
+ $('tick-count').textContent=showTickTrace?ticks.filter(t=>t[0]>=Date.now()/1000-appliedTickRange*60).length+' saved points':'Saved on this device';
+ drawChart();
+ updatePeriodStats();
+ updateMarketStats();
+}
+function setViewCount(count){
+ const total=chartSeries.length;if(!total)return;
+ count=Math.max(12,Math.min(total,Math.round(count)));
+ chartView.end=Math.min(total,Math.max(chartView.start+count,chartView.end));
+ chartView.start=Math.max(0,chartView.end-count);
+ drawChart();updatePeriodStats();
+}
+function drawChart(){
+ const canvas=$('chart'),rect=canvas.getBoundingClientRect(),ratio=window.devicePixelRatio||1;
+ if(!rect.width)return;
+ const height=230;
+ canvas.width=rect.width*ratio;canvas.height=height*ratio;
+ const ctx=canvas.getContext('2d');ctx.scale(ratio,ratio);ctx.clearRect(0,0,rect.width,height);
+ if(!chartSeries.length){ctx.fillStyle='#77756f';ctx.font='11px -apple-system, sans-serif';ctx.fillText(showTickTrace?'No recorded prices in this range yet.':'No historical candles available.',12,35);return;}
+ const start=Math.max(0,chartView.start||0),end=Math.max(start+1,Math.min(chartSeries.length,chartView.end||chartSeries.length));
+ const data=chartSeries.slice(start,end);
+ const low=Math.min(...data.map(b=>b[6])),high=Math.max(...data.map(b=>b[5]));
+ const pad=(high-low)||Math.max(high*.001,1),max=high+pad*.08,min=low-pad*.08,range=max-min;
+ const left=52,right=8,top=10,bottom=194,width=Math.max(1,rect.width-left-right),step=width/data.length;
+ const y=v=>top+(max-v)*(bottom-top)/range;
+ for(let i=0;i<5;i++){
+  const gy=top+i*(bottom-top)/4;
+  ctx.beginPath();ctx.moveTo(left,gy);ctx.lineTo(rect.width-right,gy);ctx.strokeStyle='#eeeae1';ctx.lineWidth=1;ctx.stroke();
+  ctx.fillStyle='#77756f';ctx.textAlign='left';ctx.font='9px -apple-system, sans-serif';
+  ctx.fillText(usd(max-i*range/4),4,gy+3);
+ }
+ if(chartMode==='line'||showTickTrace){
+  ctx.beginPath();
+  data.forEach((b,i)=>{const x=left+(i+.5)*step,yPos=y(b[4]);i?ctx.lineTo(x,yPos):ctx.moveTo(x,yPos);});
+  ctx.strokeStyle='#a98231';ctx.lineWidth=2;ctx.lineJoin='round';ctx.stroke();
+ }else{
+  data.forEach((b,i)=>{
+   const x=left+(i+.5)*step,up=b[4]>=b[1],color=up?'#417a5a':'#a64d40';
+   ctx.beginPath();ctx.moveTo(x,y(b[5]));ctx.lineTo(x,y(b[6]));
+   ctx.strokeStyle=color;ctx.lineWidth=Math.max(.7,Math.min(1.4,step*.18));ctx.stroke();
+   const topY=y(Math.max(b[1],b[4])),bottomY=y(Math.min(b[1],b[4]));
+   const bodyWidth=Math.max(1.2,Math.min(9,step*.64)),bodyHeight=Math.max(1,bottomY-topY);
+   ctx.fillStyle=up?'#edf4ef':'#f7ecea';ctx.strokeStyle=color;
+   ctx.fillRect(x-bodyWidth/2,topY,bodyWidth,bodyHeight);ctx.strokeRect(x-bodyWidth/2,topY,bodyWidth,bodyHeight);
+  });
+ }
+ if(livePrice){
+  const liveY=y(livePrice);ctx.beginPath();ctx.setLineDash([4,3]);ctx.moveTo(left,liveY);ctx.lineTo(rect.width-right,liveY);
+  ctx.strokeStyle='#b09a52';ctx.lineWidth=1;ctx.stroke();ctx.setLineDash([]);
+  ctx.fillStyle='#fff7dc';ctx.fillRect(rect.width-61,liveY-8,57,16);
+  ctx.fillStyle='#785b18';ctx.textAlign='right';ctx.fillText(usd(livePrice),rect.width-7,liveY+3);
+ }
+ const stamp=b=>new Date(b[0]*1000).toLocaleString(undefined,selectedTime==='1d'||selectedTime==='7d'||selectedTime==='1mo'||selectedTime==='3mo'||selectedTime==='6mo'||selectedTime==='1y'||selectedTime==='all'?{year:'2-digit',month:'short',day:'numeric'}:{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+ ctx.fillStyle='#77756f';ctx.textAlign='left';ctx.fillText(stamp(data[0]),left,220);
+ if(data.length>2){ctx.textAlign='center';ctx.fillText(stamp(data[Math.floor(data.length/2)]),left+width/2,220);}
+ ctx.textAlign='right';ctx.fillText(stamp(data[data.length-1]),rect.width-right,220);
+ canvas._chartLayout={left,right,top,bottom,width,height,step,data,y,rect};
+ if(crosshair)drawCrosshair(ctx,canvas._chartLayout,crosshair);
+}
+function drawCrosshair(ctx,layout,pos){
+ if(pos.x<layout.left||pos.x>layout.left+layout.width||pos.y<layout.top||pos.y>layout.bottom)return;
+ ctx.beginPath();ctx.moveTo(pos.x,layout.top);ctx.lineTo(pos.x,layout.bottom);ctx.moveTo(layout.left,pos.y);ctx.lineTo(layout.left+layout.width,pos.y);
+ ctx.strokeStyle='#9d9584';ctx.lineWidth=.7;ctx.setLineDash([3,3]);ctx.stroke();ctx.setLineDash([]);
+}
+function updatePeriodStats(){
+ if(!chartSeries.length)return;
+ const start=Math.max(0,chartView.start||0),end=Math.max(start+1,Math.min(chartSeries.length,chartView.end||chartSeries.length));
+ const data=chartSeries.slice(start,end);
+ if(!data.length)return;
+ const open=data[0][1],close=data[data.length-1][4];
+ const high=Math.max(...data.map(b=>b[5])),low=Math.min(...data.map(b=>b[6]));
+ const average=data.reduce((sum,b)=>sum+b[4],0)/data.length;
+ const change=close-open,changePct=open?change/open*100:0;
+ $('period-open').textContent=usd(open);$('period-close').textContent=usd(close);
+ $('period-high').textContent=usd(high);$('period-low').textContent=usd(low);
+ $('period-average').textContent=usd(average);$('period-change').textContent=pct(changePct);
+ $('period-change-note').textContent=(change>=0?'+$':'-$')+Math.abs(change).toFixed(2)+' in view';
+ $('period-change').style.color=change>=0?'var(--green)':change<0?'var(--red)':'var(--dim)';
+ $('chart-start').textContent=new Date(data[0][0]*1000).toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'});
+ $('history-count').textContent=data.length.toLocaleString();
+}
+function canvasPosition(event){
+ const rect=$('chart').getBoundingClientRect();
+ return{x:event.clientX-rect.left,y:event.clientY-rect.top};
+}
+$('chart').addEventListener('mousemove',event=>{
+ const pos=canvasPosition(event),layout=$('chart')._chartLayout;if(!layout)return;
+ crosshair=pos;drawChart();
+ const relative=(pos.x-layout.left)/layout.width,index=Math.max(0,Math.min(layout.data.length-1,Math.floor(relative*layout.data.length)));
+ const b=layout.data[index];if(!b)return;
+ const tooltip=$('chart-tooltip');
+  tooltip.innerHTML=`<strong>${new Date(b[0]*1000).toLocaleString()}</strong><br>Open ${usd(b[1])}<br>High ${usd(b[5])}<br>Low ${usd(b[6])}<br>Close ${usd(b[4])}`;
+ tooltip.style.display='block';
+ tooltip.style.left=Math.min(layout.rect.width-160,Math.max(6,pos.x+10))+'px';
+ tooltip.style.top=Math.min(layout.height-100,Math.max(6,pos.y-20))+'px';
+});
+$('chart').addEventListener('mouseleave',()=>{crosshair=null;$('chart-tooltip').style.display='none';drawChart();});
+$('chart').addEventListener('wheel',event=>{
+ event.preventDefault();
+ const total=chartSeries.length;if(!total)return;
+ const visible=(chartView.end-chartView.start)||(total);
+ const next=event.deltaY<0?visible*.8:visible*1.25;
+ setViewCount(next);
+},{passive:false});
+$('chart').addEventListener('pointerdown',event=>{
+ dragging={x:event.clientX,start:chartView.start,end:chartView.end};$('chart').setPointerCapture(event.pointerId);
+});
+$('chart').addEventListener('pointermove',event=>{
+ if(!dragging)return;
+ const layout=$('chart')._chartLayout;if(!layout)return;
+ const delta=Math.round((dragging.x-event.clientX)/Math.max(8,layout.step));
+ const width=dragging.end-dragging.start;
+ let start=dragging.start+delta;start=Math.max(0,Math.min(chartSeries.length-width,start));
+ chartView={start,end:start+width};drawChart();updatePeriodStats();
+});
+$('chart').addEventListener('pointerup',event=>{dragging=null;if($('chart').hasPointerCapture(event.pointerId))$('chart').releasePointerCapture(event.pointerId);});
+$('line-mode').addEventListener('click',()=>{
+ chartMode=chartMode==='candles'?'line':'candles';
+ $('line-mode').textContent=chartMode==='candles'?'Line':'Candles';
+ $('line-mode').setAttribute('aria-pressed',String(chartMode==='line'));
+ drawChart();
+});
+$('zoom-in').addEventListener('click',()=>{const visible=chartView.end-chartView.start;setViewCount(visible*.75);});
+$('zoom-out').addEventListener('click',()=>{const visible=chartView.end-chartView.start;setViewCount(visible*1.35);});
+$('trace-toggle').addEventListener('click',()=>{
+ showTickTrace=!showTickTrace;
+ $('trace-toggle').setAttribute('aria-pressed',String(showTickTrace));
+ if(showTickTrace)$('chart-source').textContent='Showing locally recorded Gold-API quotes. Recording starts while this app is open; this is not historical-provider data.';
+ else $('chart-source').textContent='Showing historical candles for the selected timeframe.';
+ chartView={start:0,end:0};renderChartData();
+});
+const refreshTickTrace=()=>{
+ $('tick-count').textContent='Press Apply settings to update chart';
+};
+$('tick-range').addEventListener('change',refreshTickTrace);
+$('tick-step').addEventListener('change',refreshTickTrace);
+$('tick-apply').addEventListener('click',()=>{
+ appliedTickRange=Number($('tick-range').value);
+ appliedTickStep=Number($('tick-step').value);
+ showTickTrace=true;
+ $('trace-toggle').setAttribute('aria-pressed','true');
+ $('chart-source').textContent='Showing locally recorded Gold-API quotes. Recording starts while the app is open; this is not historical-provider data.';
+ chartView={start:0,end:0};renderChartData();
+});
+document.querySelectorAll('.timeframe').forEach(button=>button.addEventListener('click',()=>{
+ const key=button.dataset.time;
+ document.querySelectorAll('.timeframe').forEach(option=>option.setAttribute('aria-pressed',String(option===button)));
+ showTickTrace=false;$('trace-toggle').setAttribute('aria-pressed','false');
+ $('custom-range').classList.toggle('open',key==='custom');
+ if(key==='custom'){
+  const end=new Date(),start=new Date(end.getTime()-7*86400000);
+  const toLocal=d=>new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16);
+  $('custom-start').value=toLocal(start);$('custom-end').value=toLocal(end);return;
+ }
+ selectedTime=key;$('timeframe-label').textContent=timeframe[key].label;chartView={start:0,end:0};
+ loadTimeframe(key);
+}));
+$('upload-button').addEventListener('click',()=>$('backup-file').click());
+$('backup-file').addEventListener('change',async event=>{
+ const file=event.target.files?.[0];if(!file)return;
+ try{
+  if(file.size>5000000)throw new Error('Choose a CSV smaller than 5 MB.');
+  const text=(await file.text()).replace(/^\uFEFF/,'');
+  const lines=text.split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
+  if(lines.length<2)throw new Error('CSV needs a header and at least one candle row.');
+  const parseLine=line=>{
+   const fields=[],quoted=false;let value='';
+   for(let i=0;i<line.length;i++){
+    const char=line[i];
+    if(char==='\"'&&quoted&&line[i+1]==='\"'){value+='\"';i++;}
+    else if(char==='\"')quoted=!quoted;
+    else if(char===','&&!quoted){fields.push(value.trim());value='';}
+    else value+=char;
+   }
+   if(quoted)throw new Error('CSV contains an unclosed quoted field.');
+   fields.push(value.trim());return fields;
+  };
+  const header=parseLine(lines[0]).map(v=>v.toLowerCase());
+  const find=names=>header.findIndex(v=>names.includes(v));
+  const columns={time:find(['timestamp','time','datetime','date']),open:find(['open']),high:find(['high']),low:find(['low']),close:find(['close'])};
+  if(Object.values(columns).some(v=>v<0))throw new Error('Required columns: timestamp, open, high, low, close.');
+  const imported=[];
+  for(let i=1;i<lines.length;i++){
+   const row=parseLine(lines[i]),timeText=row[columns.time],numeric=Number(timeText);
+   const stamp=/^\d{10,13}(\.\d+)?$/.test(timeText)?(numeric>1e12?numeric/1000:numeric):Date.parse(timeText)/1000;
+   const num=k=>Number(row[columns[k]].replace(/[,$\s]/g,''));
+   const open=num('open'),high=num('high'),low=num('low'),close=num('close');
+   if(!Number.isFinite(stamp)||![open,high,low,close].every(Number.isFinite)||open<=0||low<=0||high<Math.max(open,close)||low>Math.min(open,close))throw new Error('Invalid data on CSV row '+(i+1)+'.');
+   const start=Math.floor(stamp/900)*900;
+   imported.push([start,open,high,low,close,high,low,0]);
+  }
+  const merged=new Map(bars.map(b=>[b[0],b]));
+  for(const b of imported)merged.set(b[0],b);
+  bars=Array.from(merged.values()).sort((a,b)=>a[0]-b[0]).slice(-10000);
+  saveBars();
+  historySeries=aggregateBars(bars,timeframe[selectedTime]?.aggregate||null);
+  selectedTime='15m';
+  document.querySelectorAll('.timeframe').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.time==='15m')));
+  $('timeframe-label').textContent=timeframe['15m'].label;
+  showTickTrace=false;$('trace-toggle').setAttribute('aria-pressed','false');
+  chartView={start:0,end:historySeries.length};renderChartData();
+  $('backup-status').textContent='Imported '+imported.length.toLocaleString()+' candles and saved them locally.';
+ }catch(error){$('backup-status').textContent=error.message;}
+ finally{event.target.value='';}
+});
+$('custom-apply').addEventListener('click',()=>{
+ const start=new Date($('custom-start').value).getTime(),end=new Date($('custom-end').value).getTime();
+ if(!Number.isFinite(start)||!Number.isFinite(end)||end<=start){$('chart-source').textContent='Custom range invalid: end date must be after start date.';return;}
+ const duration=end-start;
+ let interval='1d';
+ if(duration<=7*86400000)interval='15m';
+ else if(duration<=366*86400000)interval='1h';
+ const config={label:'Custom candles',range:'custom',interval,aggregate:null};
+ selectedTime='custom';$('timeframe-label').textContent='Custom range candles';
+ chartView={start:0,end:0};
+ loadTimeframe('custom',{start,end,config});
+});
+async function loadLive(){
+ try{
+  const response=await fetch('https://api.gold-api.com/price/XAU',{cache:'no-store'});
+  if(!response.ok)throw new Error('HTTP '+response.status);
+  const quote=await response.json(),price=Number(quote.price),updated=Date.parse(quote.updatedAt)/1000,now=Date.now()/1000;
+  if(!Number.isFinite(price)||price<=0)throw new Error('Invalid live price');
+  livePrice=price;liveUpdate=updated;
+  $('price').textContent=usd(price);
+  if(!Number.isFinite(updated))throw new Error('Invalid quote update time');
+  if(now-updated>300){
+   $('live-label').textContent='Delayed';$('status').textContent='Live quote is delayed; last successful update '+new Date(updated*1000).toLocaleTimeString()+'.';
+   drawChart();return;
+  }else{
+   $('live-label').textContent='Live';$('status').textContent='Updated '+new Date(updated*1000).toLocaleTimeString()+'.';
+   if(ticks.length){const prior=ticks[ticks.length-1][1];$('change').textContent=pct((price/prior-1)*100)+' since prior quote';$('change').style.color=price>=prior?'var(--green)':'var(--red)';}
+   const last=ticks[ticks.length-1];
+   if(!last||Math.floor(last[0])!==Math.floor(now)||last[1]!==price)ticks.push([now,price]);
+   saveTicks();
+  }
+  const at=Math.floor(now/900)*900;
+  const index=bars.findIndex(b=>b[0]===at);
+  if(index>=0){bars[index][4]=price;bars[index][5]=Math.max(bars[index][5],price);bars[index][6]=Math.min(bars[index][6],price);}
+  else bars.push([at,price,price,price,price,price,price,0]);
+  bars.sort((a,b)=>a[0]-b[0]);bars=bars.slice(-10000);saveBars();
+  renderChartData();
+ }catch(error){
+  $('live-label').textContent='Disconnected';
+  $('status').textContent='Live quote unavailable: '+error.message;
+ }
+}
+window.addEventListener('resize',()=>drawChart());
+loadTimeframe(selectedTime).finally(()=>loadLive());
+setInterval(()=>{if(!document.hidden)loadLive();},30000);
+</script>
+<script>
+const byId=id=>document.getElementById(id);
+const money=value=>'$'+Number(value).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const percent=value=>(value>=0?'+':'')+Number(value).toFixed(2)+'%';
+async function updateGold(){
+ try{
+  const response=await fetch('https://api.gold-api.com/price/XAU',{cache:'no-store'});
+  if(!response.ok)throw new Error('HTTP '+response.status);
+  const quote=await response.json(),price=Number(quote.price),updated=Date.parse(quote.updatedAt);
+  if(!Number.isFinite(price)||price<=0||!Number.isFinite(updated))throw new Error('Invalid price response');
+  byId('price').textContent=money(price);
+  byId('status').textContent=Date.now()-updated>300000?'Gold quote delayed · updated '+new Date(updated).toLocaleTimeString(): 'Updated '+new Date(updated).toLocaleTimeString();
+  byId('live-label').textContent=Date.now()-updated>300000?'Delayed':'Live';
+ }catch(error){
+  byId('status').textContent='Gold quote unavailable: '+error.message;
+  byId('live-label').textContent='Offline';
+ }
+}
+async function updateBitcoin(){
+ try{
+  const response=await fetch('https://api.exchange.coinbase.com/products/BTC-USD/stats',{cache:'no-store'});
+  if(!response.ok)throw new Error('HTTP '+response.status);
+  const stats=await response.json();
+  const price=Number(stats.last),open=Number(stats.open),high=Number(stats.high),low=Number(stats.low);
+  if(![price,open,high,low].every(Number.isFinite)||price<=0||open<=0||high<=0||low<=0)throw new Error('Invalid BTC-USD market data');
+  const delta=price-open,change=delta/open*100;
+  byId('btc-price').textContent=money(price);
+  byId('btc-change').textContent=percent(change)+' · '+(delta>=0?'+':'−')+money(Math.abs(delta))+' over 24h';
+  byId('btc-change').style.color=delta>=0?'var(--green)':'var(--red)';
+  byId('btc-high').textContent=money(high);
+  byId('btc-low').textContent=money(low);
+  byId('btc-updated').textContent=new Date().toLocaleTimeString();
+  byId('btc-status').textContent='BTC/USD · Coinbase Exchange · 24-hour market summary';
+ }catch(error){
+  byId('btc-status').textContent='Bitcoin quote unavailable: '+error.message;
+  byId('btc-change').textContent='Waiting for a valid BTC/USD update';
+ }
+}
+async function refreshPrices(){await Promise.all([updateGold(),updateBitcoin()]);}
+refreshPrices();
+setInterval(refreshPrices,30000);
+</script>
+</body>
+</html>
